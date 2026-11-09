@@ -1,0 +1,37 @@
+# env_station_outage: charging stations down/up, repeated STATION_DOWN (warning case).
+
+SCENARIO env_04_station_outage
+PARAM max_steps 100
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 5
+1 Command_1 COMMAND
+2 Charging_1 CHARGING
+3 Charging_2 CHARGING
+4 Hospital_1 HOSPITAL
+5 Depot_1 DEPOT
+
+CONNECTIONS 5
+1 1 2 2 OPEN
+2 2 3 3 OPEN
+3 3 4 4 OPEN
+4 4 5 3 OPEN
+5 1 5 5 OPEN
+
+ROBOTS 0
+REQUESTS 0
+
+EVENTS 8
+20 STATION_DOWN 2
+20 BLOCK 1
+30 BLOCK 3
+33 UNBLOCK 3
+45 STATION_UP 2
+60 STATION_DOWN 3
+65 STATION_DOWN 3
+70 STATION_UP 3
+
+END

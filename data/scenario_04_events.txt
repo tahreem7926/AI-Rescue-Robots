@@ -1,0 +1,61 @@
+# scenario_04_events: tests all seven event types.
+
+SCENARIO scenario_04_events
+PARAM max_steps 100
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 6
+
+# <id> <name> <type>
+
+1 Base_HQ COMMAND
+2 Hospital_A HOSPITAL
+3 Supply_Depot DEPOT
+4 Charging_Point CHARGING
+5 Site_Alpha BUILDING
+6 Junction_A JUNCTION
+
+CONNECTIONS 7
+
+# <id> <location_a> <location_b> <cost> <OPEN|BLOCKED>
+
+1 1 2 3 OPEN
+2 1 3 2 OPEN
+3 2 4 2 OPEN
+4 3 5 3 OPEN
+5 4 5 2 OPEN
+6 5 6 1 OPEN
+7 2 6 4 OPEN
+
+ROBOTS 2
+
+# <id> <start_location> <capability> <max_battery> <initial_battery>
+
+1 1 GENERAL 100 100
+2 3 MEDICAL 80 80
+
+REQUESTS 3
+
+# <id> <report_time> <location> <category> <urgency> <duration_steps>
+
+1 0 5 MEDICAL 2 3
+2 2 6 FIRE 3 2
+3 4 3 SUPPLY 2 2
+
+EVENTS 7
+
+# <time> <event type> and arguments
+
+5 BLOCK 6
+6 SET_URGENCY 3 5
+9 ROBOT_OFFLINE 1
+14 ROBOT_ONLINE 1
+15 STATION_DOWN 4
+20 STATION_UP 4
+30 UNBLOCK 6
+
+END
+

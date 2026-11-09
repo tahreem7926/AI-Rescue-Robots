@@ -1,0 +1,39 @@
+# scenario_02_cutoff: shelter 5 is isolated at the start (connections 4 and 5 blocked);
+# the request there must stay PENDING until UNBLOCK 4 at t=25 reconnects it.
+SCENARIO scenario_02_cutoff
+PARAM max_steps 80
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 5
+1 Command_1 COMMAND
+2 Junction_1 JUNCTION
+3 Hospital_1 HOSPITAL
+4 Depot_1 DEPOT
+5 Shelter_Isolated BUILDING
+
+CONNECTIONS 5
+1 1 2 3 OPEN
+2 2 3 4 OPEN
+3 3 4 5 OPEN
+4 1 5 3 BLOCKED
+5 4 5 6 BLOCKED
+
+ROBOTS 1
+# <id> <start_location> <capability> <max_battery> <initial_battery>
+1 1 GENERAL 100 100
+
+REQUESTS 1
+# <id> <report_time> <location> <category> <urgency> <duration_steps>
+1 2 5 MEDICAL 4 3
+
+EVENTS 5
+12 BLOCK 2
+25 UNBLOCK 4
+25 BLOCK 3
+30 UNBLOCK 2
+40 UNBLOCK 5
+
+END

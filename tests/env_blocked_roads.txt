@@ -1,0 +1,32 @@
+# env_blocked_roads: BLOCK, STATION_DOWN, UNBLOCK, STATION_UP on a 5-location map.
+SCENARIO env_02_blocked_roads
+PARAM max_steps 60
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 5
+1 Headquarters COMMAND
+2 Junction_A JUNCTION
+3 Charging_Hub CHARGING
+4 City_Hospital HOSPITAL
+5 Shelter_B BUILDING
+
+CONNECTIONS 5
+1 1 2 3 OPEN
+2 2 3 4 BLOCKED
+3 2 4 5 OPEN
+4 3 5 2 OPEN
+5 4 5 6 OPEN
+
+ROBOTS 0
+REQUESTS 0
+
+EVENTS 4
+8 BLOCK 1
+10 STATION_DOWN 3
+15 UNBLOCK 2
+18 STATION_UP 3
+
+END

@@ -1,0 +1,124 @@
+# =====================================================================
+# scenario_03_competition
+# Purpose: exercise robot/request competition rules.
+#   - Many requests reported in the same step (t=0, t=3, t=6, t=10, t=15)
+#   - Same urgency + same report time  -> lower request ID wins (R1 vs R2)
+#   - Capability mismatch: only ONE FIRE robot (R4) + one GENERAL robot
+#   - Low battery: robot 2 (25/100) and robot 6 (40/110) cannot take long jobs
+#   - SET_URGENCY raises request 8 while it is still PENDING (heap updateKey)
+#   - ROBOT_OFFLINE for the only FIRE robot, ROBOT_ONLINE later
+#   - BLOCK / UNBLOCK on roads, STATION_DOWN / STATION_UP on a charger
+#   - Two connections are BLOCKED at the start (13-17 and 6-7)
+# =====================================================================
+SCENARIO competition_03
+
+PARAM max_steps 120
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 20
+# <id> <name> <type>
+1 Command_Center COMMAND
+2 Junction_1 JUNCTION
+3 Junction_2 JUNCTION
+4 Junction_3 JUNCTION
+5 Junction_4 JUNCTION
+6 Hospital_1 HOSPITAL
+7 Hospital_2 HOSPITAL
+8 Supply_Depot_1 DEPOT
+9 Supply_Depot_2 DEPOT
+10 Charging_Station_1 CHARGING
+11 Charging_Station_2 CHARGING
+12 Building_1 BUILDING
+13 Building_2 BUILDING
+14 Building_3 BUILDING
+15 Building_4 BUILDING
+16 Building_5 BUILDING
+17 Building_6 BUILDING
+18 Building_7 BUILDING
+19 Building_8 BUILDING
+20 Building_9 BUILDING
+
+CONNECTIONS 35
+# <id> <location_a> <location_b> <cost> <OPEN|BLOCKED>
+1 1 2 3 OPEN
+2 1 3 4 OPEN
+3 1 10 2 OPEN
+4 2 4 5 OPEN
+5 3 5 5 OPEN
+6 2 3 2 OPEN
+7 4 5 3 OPEN
+8 4 6 4 OPEN
+9 5 7 4 OPEN
+10 6 12 3 OPEN
+11 6 13 5 OPEN
+12 7 14 3 OPEN
+13 7 15 6 OPEN
+14 4 12 6 OPEN
+15 5 15 5 OPEN
+16 2 8 4 OPEN
+17 3 9 4 OPEN
+18 8 16 5 OPEN
+19 9 17 5 OPEN
+20 10 11 6 OPEN
+21 11 18 3 OPEN
+22 11 19 4 OPEN
+23 12 16 4 OPEN
+24 13 17 4 BLOCKED
+25 14 18 5 OPEN
+26 15 19 3 OPEN
+27 16 20 3 OPEN
+28 17 20 3 OPEN
+29 18 20 6 OPEN
+30 19 20 4 OPEN
+31 9 10 5 OPEN
+32 6 7 8 BLOCKED
+33 1 4 7 OPEN
+34 12 13 2 OPEN
+35 14 15 2 OPEN
+
+ROBOTS 6
+# <id> <start_location> <capability> <max_battery> <initial_battery>
+1 6 MEDICAL 100 100
+2 7 MEDICAL 100 25
+3 8 SUPPLY 120 120
+4 1 FIRE 120 120
+5 10 SEARCH 90 90
+6 1 GENERAL 110 40
+
+REQUESTS 16
+# <id> <report_time> <location> <category> <urgency> <duration_steps>
+1 0 12 MEDICAL 3 4
+2 0 13 MEDICAL 3 3
+3 0 14 MEDICAL 5 5
+4 0 16 SUPPLY 2 3
+5 0 20 FIRE 4 4
+6 3 17 SEARCH 4 3
+7 3 15 FIRE 4 2
+8 3 18 SUPPLY 1 6
+9 6 19 SEARCH 5 2
+10 6 12 FIRE 2 3
+11 6 20 MEDICAL 3 8
+12 10 16 SEARCH 3 4
+13 10 14 SUPPLY 5 4
+14 15 13 FIRE 3 3
+15 15 17 MEDICAL 4 3
+16 20 19 SUPPLY 2 5
+
+EVENTS 8
+# <time> <BLOCK|UNBLOCK> <connection_id>
+# <time> <STATION_DOWN|STATION_UP> <location_id>
+# <time> SET_URGENCY <request_id> <new_urgency>
+# <time> <ROBOT_OFFLINE|ROBOT_ONLINE> <robot_id>
+8 SET_URGENCY 8 5
+12 ROBOT_OFFLINE 4
+18 BLOCK 10
+25 UNBLOCK 24
+30 ROBOT_ONLINE 4
+35 STATION_DOWN 10
+50 STATION_UP 10
+60 UNBLOCK 32
+
+END

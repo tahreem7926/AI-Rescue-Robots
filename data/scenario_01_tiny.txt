@@ -1,0 +1,39 @@
+# scenario_01_tiny: 5-location network, one initially blocked road,
+# one robot, two requests, one event. Basic loading, routing and unblocking.
+SCENARIO scenario_01_tiny
+PARAM max_steps 50
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 5
+# <id> <name> <type>
+1 Base_HQ COMMAND
+2 Hospital_A HOSPITAL
+3 Supply_Depot DEPOT
+4 Charging_Point CHARGING
+5 Site_Alpha BUILDING
+
+CONNECTIONS 5
+# <id> <location_a> <location_b> <cost> <OPEN|BLOCKED>
+1 1 2 4 OPEN
+2 1 3 3 OPEN
+3 2 4 2 OPEN
+4 3 5 5 OPEN
+5 4 5 3 BLOCKED
+
+ROBOTS 1
+# <id> <start_location> <capability> <max_battery> <initial_battery>
+1 1 GENERAL 60 60
+
+REQUESTS 2
+# <id> <report_time> <location> <category> <urgency> <duration_steps>
+1 0 5 MEDICAL 3 2
+2 3 4 SUPPLY 2 2
+
+EVENTS 1
+# <time> <BLOCK|UNBLOCK> <connection_id>
+12 UNBLOCK 5
+
+END
