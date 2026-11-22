@@ -1,8 +1,0 @@
-rescue
-rescue.exe
-*.o
-*.zip
-*.docx.bak
-~$*
-output/*
-!output/.gitkeep
