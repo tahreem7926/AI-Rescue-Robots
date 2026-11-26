@@ -35,7 +35,7 @@ Every problem in a bad file is reported as `line N: message` and nothing is run 
 | scenario_06_stress | stress: 120 places, 240 roads, 24 robots, 150 requests, 600-step limit |
 | scenario_provided | the scenario of the assignment |
 
-## Rules used (documented decisions)
+## Rules 
 
 - Roads are undirected. One time step is one unit of time: a robot moves `speed` cost units or does one step of work. Route criterion: minimum total cost (Dijkstra) over open roads.
 - **Order inside one step:** 1 events in file order (time order), 2 requests reported at this step (by ID), 3 robots updated (by robot ID), 4 assignment, 5 log.
