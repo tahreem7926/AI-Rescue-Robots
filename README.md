@@ -4,7 +4,7 @@ A C++ simulator that decides which rescue robot answers which request in a damag
 
 ## Build and run
 
-Needs g++ with C++11 (on Windows: MSYS2 `g++`). Run these in a terminal, from the project folder:
+Needs g++ with C++11 (on Windows: MSYS2 `g++`). Run the following commands in a terminal, from the project folder:
 
 ```
 g++ src/*.cpp -o rescue
@@ -14,13 +14,11 @@ g++ src/*.cpp -o rescue
 
 The second line loads a scenario, runs everything and prints the statistics. The third opens a menu (load a file, run all, run some steps and see what happens in each, show environment, robots, requests, statistics). Optional second argument: the log file name.
 
-If `g++` is not found in PowerShell: `$env:Path += ";C:\msys64\mingw64\bin"`.
-
 Every run writes one file, `output/rescue_log.txt`: the simulation record and the final statistics. The `output` folder must exist. The file is replaced by the next run.
 
 ## Visual viewer
 
-Optional, after the terminal run. Open `viewer.html` in a browser, then open two files together (hold Ctrl): the scenario you ran (from `data`) and `output/rescue_log.txt`.
+After the terminal run. Open `viewer.html` in a browser, then open two files together (hold Ctrl): the scenario you ran (from `data`) and `output/rescue_log.txt`.
 
 ## Input format
 
@@ -37,7 +35,7 @@ Every problem in a bad file is reported as `line N: message` and nothing is run 
 | scenario_06_stress | stress: 120 places, 240 roads, 24 robots, 150 requests, 600-step limit |
 | scenario_provided | the scenario of the assignment |
 
-## Rules used (documented decisions)
+## Rules 
 
 - Roads are undirected. One time step is one unit of time: a robot moves `speed` cost units or does one step of work. Route criterion: minimum total cost (Dijkstra) over open roads.
 - **Order inside one step:** 1 events in file order (time order), 2 requests reported at this step (by ID), 3 robots updated (by robot ID), 4 assignment, 5 log.
@@ -61,7 +59,7 @@ One line per record: `step | KIND | id | text`. Kinds: `REQUEST_REPORTED`, `ASSI
 
 Completed, failed, remaining requests; average and maximum response time (report time to completion); robot utilisation (busy robot-steps / robots x steps); movement cost; battery used (moving and working); conflicts (assignments where more than one robot could take the request); reassignments; reroutes; running time.
 
-## Where is what
+## Project Structure
 
 | File | Job |
 |---|---|
@@ -75,8 +73,3 @@ Completed, failed, remaining requests; average and maximum response time (report
 | record.h | the log file and the final statistics |
 | common.h | limits, enums, names, own dynamic array |
 
-## Known limits
-
-- A robot waiting at a station that is down stays there if the scenario never brings it back up.
-- While on a road, a robot's place is the last place it passed.
-- Route search is Dijkstra with a binary heap, O((V+E) log V) per request.
