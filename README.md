@@ -1,4 +1,4 @@
-# AI Rescue Robots (DS Project, Phase 2)
+# AI Rescue Robots 
 
 A C++ simulator that decides which rescue robot answers which request in a damaged city: roads get blocked, charging stations fail, robots go offline, urgencies change. No STL containers are used (own dynamic array, heap with position table, adjacency list, direct-address tables); `std::string` and streams are used for text only.
 
