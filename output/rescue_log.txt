@@ -1,0 +1,12 @@
+0 | REQUEST_REPORTED | 1 | MEDICAL at place 17, urgency 1, duration 4
+0 | REQUEST_REPORTED | 2 | SEARCH at place 31, urgency 5, duration 7
+0 | REQUEST_REPORTED | 3 | SUPPLY at place 23, urgency 2, duration 7
+0 | ROBOT_STATE | 9 | AVAILABLE -> TRAVELLING
+0 | ASSIGN | 2 | robot 9 takes the request, route cost 5
+0 | ROBOT_STATE | 7 | AVAILABLE -> TRAVELLING
+0 | ASSIGN | 3 | robot 7 takes the request, route cost 6
+0 | ROBOT_STATE | 2 | AVAILABLE -> TRAVELLING
+0 | ASSIGN | 1 | robot 2 takes the request, route cost 7
+0 | REQUEST_STATE | 1 | PENDING -> ASSIGNED (robot 2)
+0 | REQUEST_STATE | 2 | PENDING -> ASSIGNED (robot 9)
+0 | REQUEST_STATE | 3 | PENDING -> ASSIGNED (robot 7)

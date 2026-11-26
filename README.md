@@ -4,34 +4,28 @@ A C++ simulator that decides which rescue robot answers which request in a damag
 
 ## Build and run
 
-Needs g++ with C++11 (on Windows: MSYS2 `g++`).
-
-In VS Code: press Ctrl+Shift+B to build, or F5 to build and run the provided scenario (settings are in `.vscode`).
-
-In a terminal, from the project folder:
+Needs g++ with C++11 (on Windows: MSYS2 `g++`). Run these in a terminal, from the project folder:
 
 ```
-g++ -std=c++11 -Wall -Wextra -O2 src/*.cpp -o rescue
+g++ src/*.cpp -o rescue
 .\rescue.exe data/scenario_provided.txt
 .\rescue.exe
 ```
 
-The first run line loads a scenario, runs everything, prints the statistics. The second opens a menu (load a file, run all, run some steps, show environment, robots, requests, statistics). Optional extra arguments: `rescue <scenario> <log file> <replay file>`.
+The second line loads a scenario, runs everything and prints the statistics. The third opens a menu (load a file, run all, run some steps and see what happens in each, show environment, robots, requests, statistics). Optional second argument: the log file name.
 
 If `g++` is not found in PowerShell: `$env:Path += ";C:\msys64\mingw64\bin"`.
 
-Every run writes two files into the `output` folder (created automatically):
-- `output/rescue_log.txt` the simulation record (all events and changes, final statistics)
-- `output/replay.txt` the same run for the viewer
+Every run writes one file, `output/rescue_log.txt`: the simulation record and the final statistics. The `output` folder must exist. The file is replaced by the next run.
 
 ## Visual viewer
 
-Run the simulator first, then open `viewer/index.html` in a browser and choose `output/replay.txt` (or drop it on the page). The scenario is inside the replay file, so one file is enough.
+Optional, after the terminal run. Open `viewer.html` in a browser, then open two files together (hold Ctrl): the scenario you ran (from `data`) and `output/rescue_log.txt`.
 
 ## Input format
 
 Exactly the format of `data/scenario_provided.txt`. Sections `LOCATIONS`, `CONNECTIONS`, `ROBOTS`, `REQUESTS`, `EVENTS`, each `KEYWORD count` followed by `count` records, then `END`. `PARAM` keys: `max_steps speed battery_per_cost_unit battery_per_work_step recharge_per_step`.
-Every problem in a bad file is reported as `line N: message` and nothing is run (see `tests/invalid/`). Checked: counts, unknown places and ids, bad words, duplicate ids, cost and duration above 0, urgency 1 to 5, battery limits, events pointing to missing ids, `STATION_*` only on charging places, missing `END`. Limits: ids below 5000, 500 places, 1000 roads, 200 events.
+Every problem in a bad file is reported as `line N: message` and nothing is run (see `tests/invalid/`). Checked: counts, unknown places and ids, bad words, duplicate ids, cost and duration above 0, urgency 1 to 5, battery limits, events pointing to missing ids, `STATION_*` only on charging places, missing `END`. Limits: ids below 5000, 500 places, 1000 roads.
 
 ## Data folder
 
@@ -40,7 +34,7 @@ Every problem in a bad file is reported as `line N: message` and nothing is run 
 | scenario_01_tiny, 02_cutoff | basic routing, a cut-off place |
 | scenario_03_competition | ties, low battery, urgency change, robot offline |
 | scenario_04_events, 05_medium | blocked roads while travelling, station down, 100 places |
-| scenario_06_stress | stress: 120 places, 240 roads, 24 robots, 120 requests, 600 steps |
+| scenario_06_stress | stress: 120 places, 240 roads, 24 robots, 150 requests, 600-step limit |
 | scenario_provided | the scenario of the assignment |
 
 ## Rules used (documented decisions)
@@ -71,18 +65,15 @@ Completed, failed, remaining requests; average and maximum response time (report
 
 | File | Job |
 |---|---|
-| main.cpp | menu / batch mode; loads the scenario and connects all parts for one step |
+| main.cpp | the terminal menu |
+| simulation.* | the time steps: events, new requests, robot update, assignment, log; statistics and displays |
 | parser.* | reads and checks the scenario file |
-| environment.*, heap.* | places, roads, blocked roads, stations, Dijkstra, reachability |
-| eventqueue.h | the timed events in order |
-| simulation.h | runs the five parts of a step and stops at the end |
-| request.*, minheap.h | requests and their life cycle; heap of waiting requests (most urgent first) |
+| environment.* | places, roads, blocked roads, stations, Dijkstra (with its heap), reachability |
+| request.* | requests, their life cycle, the heap of waiting requests |
 | robot.* | robot record, state table, battery, the fleet |
 | coordinator.* | assignment, movement road by road, rerouting, charging, offline robots |
-| logger.h, replay.*, stats.h | the log file, the replay file for the viewer, the final statistics |
-| dynarray.h, common.h | own dynamic array; limits and enums used everywhere |
-
-Owners: T robots, requests, assignment (robot.*, request.*, minheap.h, coordinator.*, replay.*). A map and input (parser.*, environment.*, heap.*). S loop and output (main.cpp, dynarray.h, eventqueue.h, simulation.h, logger.h, stats.h).
+| record.h | the log file and the final statistics |
+| common.h | limits, enums, names, own dynamic array |
 
 ## Known limits
 

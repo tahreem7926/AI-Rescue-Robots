@@ -1,134 +1,62 @@
 #pragma once
-#include <iostream>
-using namespace std;
-
-class Simulation
-{
-private:
-    int currentStep;
-    int maximumSteps;
-    bool running;
-
-    void (*processEvents)(int);
-    void (*addRequests)(int);
-    void (*updateRobots)(int);
-    void (*assignRequests)(int);
-    void (*writeLog)(int);
-    bool (*isFinished)();
-
+#include <string>
+#include "common.h"
+#include "parser.h"
+#include "environment.h"
+#include "robot.h"
+#include "request.h"
+#include "coordinator.h"
+#include "record.h"
+struct Event {
+    int time = 0;
+    EventType type = BLOCK;
+    int id = 0;
+    int value = 0;
+};
+class EventQueue {
 public:
-    Simulation()
-    {
-        currentStep = 0;
-        maximumSteps = 1000;
-        running = false;
-
-        processEvents = nullptr;
-        addRequests = nullptr;
-        updateRobots = nullptr;
-        assignRequests = nullptr;
-        writeLog = nullptr;
-        isFinished = nullptr;
-    }
-
-    void setMaximumSteps(int steps)
-    {
-        if (steps > 0)
-            maximumSteps = steps;
-    }
-
-    void setEventFunction(void (*function)(int))
-    {
-        processEvents = function;
-    }
-
-    void setRequestFunction(void (*function)(int))
-    {
-        addRequests = function;
-    }
-
-    void setRobotFunction(void (*function)(int))
-    {
-        updateRobots = function;
-    }
-
-    void setAssignmentFunction(void (*function)(int))
-    {
-        assignRequests = function;
-    }
-
-    void setLogFunction(void (*function)(int))
-    {
-        writeLog = function;
-    }
-
-    void setFinishedFunction(bool (*function)())
-    {
-        isFinished = function;
-    }
-
-    void reset()
-    {
-        currentStep = 0;
-        running = false;
-    }
-
-    void start()
-    {
-        running = true;
-    }
-
-    void step()
-    {
-        if (running == false)
-            return;
-
-        if (processEvents != nullptr)
-            processEvents(currentStep);
-
-        if (addRequests != nullptr)
-            addRequests(currentStep);
-
-        if (updateRobots != nullptr)
-            updateRobots(currentStep);
-
-        if (assignRequests != nullptr)
-            assignRequests(currentStep);
-
-        if (writeLog != nullptr)
-            writeLog(currentStep);
-
-        currentStep++;
-    }
-
-    void run()
-    {
-        running = true;
-
-        while (running && currentStep < maximumSteps)
-        {
-            if (isFinished != nullptr && isFinished())
-                break;
-
-            step();
-        }
-
-        running = false;
-
-    }
-
-    void stop()
-    {
-        running = false;
-    }
-
-    int getCurrentStep()
-    {
-        return currentStep;
-    }
-
-    bool isRunning()
-    {
-        return running;
-    }
+    EventQueue() : current(0) {}
+    void addEvent(int time, EventType type, int id, int value = 0);
+    void sortEvents();
+    bool getNextEvent(int step, Event& e);
+private:
+    DynArray<Event> events;
+    int current;
+};
+class Simulation {
+public:
+    Simulation();
+    ~Simulation();
+    bool load(const string& scenarioPath, const string& logPath);
+    bool isLoaded() const { return coordinator != nullptr; }
+    void runSteps(int count, bool showEvents = false);
+    void runAll();
+    void printEnvironment();
+    void printRobots() const;
+    void printRequests() const;
+    void printStats() const;
+private:
+    Environment env;
+    ScenarioData scenario;
+    RobotFleet* fleet;
+    RequestManager* requests;
+    Coordinator* coordinator;
+    EventQueue events;
+    Logger logger;
+    int currentStep;
+    int lastUnblock;
+    double runClock;
+    DynArray<int> previousPlace, previousBattery, previousState;
+    Simulation(const Simulation&);
+    Simulation& operator=(const Simulation&);
+    void release();
+    bool buildWorld();
+    void step();
+    void processEvents();
+    void addRequests();
+    void recordChanges();
+    void snapshot();
+    bool isFinished() const;
+    Stats collectStats() const;
+    void writeStats(ostream& out) const;
 };

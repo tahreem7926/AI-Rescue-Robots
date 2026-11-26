@@ -14,7 +14,6 @@
   body { margin:0; display:flex; flex-direction:column; background:var(--bg); color:var(--ink);
          font:13.5px/1.35 "Segoe UI", system-ui, sans-serif; overflow:hidden; }
 
-  /* ---------- top bar ---------- */
   header { display:flex; align-items:center; gap:14px; padding:0 16px; height:52px; flex:none;
            background:linear-gradient(180deg,#121a2a,#0d1320); border-bottom:1px solid var(--line); }
   .brand { display:flex; align-items:center; gap:10px; margin-right:8px; white-space:nowrap; flex:none; }
@@ -31,13 +30,11 @@
   .btn input { display:none; }
   .fname { color:var(--mute); font-size:12px; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-  /* ---------- layout ---------- */
   main { flex:1; display:flex; min-height:0; }
   #stage { position:relative; flex:1; min-width:0; background:radial-gradient(120% 120% at 50% 40%, #0e1524 0%, #070a11 70%); }
   canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; }
   canvas.drag { cursor:grabbing; }
 
-  /* floating overlays on the graph */
   .hud { position:absolute; display:flex; gap:8px; flex-wrap:wrap; pointer-events:none; }
   #stats { top:12px; left:12px; right:12px; }
   .chip { pointer-events:auto; background:rgba(15,21,33,.82); backdrop-filter:blur(6px); border:1px solid var(--line);
@@ -76,7 +73,6 @@
   #empty h2 { color:var(--ink); margin:0 0 6px; font-size:22px; }
   #empty p { margin:0 0 16px; }
 
-  /* ---------- side panel ---------- */
   aside { width:340px; flex:none; display:flex; flex-direction:column; background:var(--panel); border-left:1px solid var(--line); min-height:0; }
   .tabs { display:flex; border-bottom:1px solid var(--line); flex:none; }
   .tab { flex:1; padding:11px 0; text-align:center; background:none; border:none; color:var(--mute); font:inherit; font-weight:600; cursor:pointer;
@@ -124,12 +120,12 @@
   </div>
   <label class="btn primary">
     <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
-    Open replay file<input type="file" id="fFiles" multiple>
+    Open scenario + log<input type="file" id="fFiles" multiple>
   </label>
-  <span class="fname" id="nFile">or drop it on this page</span>
+  <span class="fname" id="nFile">or drop them on this page</span>
   <div class="spacer"></div>
   <span class="fname" id="msg" style="max-width:520px;white-space:normal;line-height:1.25;text-align:right"></span>
-  <button class="btn" id="bSample">Load sample</button>
+  
 </header>
 
 <main>
@@ -178,8 +174,8 @@
     <div id="empty">
       <div>
         <h2>Rescue Robots</h2>
-        <p>First run the simulator, for example <b>rescue data/scenario_provided.txt</b>. It writes <b>output/replay.txt</b>. Then open that file here (button above, or drop it on this page). The replay already contains the scenario, so one file is enough.</p>
-        <button class="btn primary" id="bSample2">Or look at the built-in sample</button>
+        <p>First run the simulator, for example <b>rescue data/scenario_provided.txt</b>. Then open <b>two files together</b>: the scenario you ran (from <b>data</b>) and <b>output/rescue_log.txt</b>. Use the button above (hold Ctrl to select both) or drop them on this page.</p>
+        
       </div>
     </div>
   </section>
@@ -196,27 +192,23 @@
   </aside>
 </main>
 
-<script src="sample.js"></script>
 <script>
 "use strict";
-// ================================================================ constants
 const STATE_COLOR = { AVAILABLE:'#3ddc97', TRAVELLING:'#4dabf7', PERFORMING:'#ffb347', RETURNING:'#b197fc', RECHARGING:'#38d9c0', OFFLINE:'#7b8499' };
 const REQ_COLOR = { PENDING:'#ff6b6b', ASSIGNED:'#ffb347', IN_PROGRESS:'#ffd43b', COMPLETED:'#3ddc97', FAILED:'#7b8499' };
 const TYPE_COLOR = { COMMAND:'#5c7cfa', JUNCTION:'#566079', BUILDING:'#e0b36a', HOSPITAL:'#ff8787', DEPOT:'#94d82d', CHARGING:'#22b8cf' };
 const TYPE_LETTER = { COMMAND:'C', JUNCTION:'', BUILDING:'B', HOSPITAL:'H', DEPOT:'D', CHARGING:'P' };
 const ACTIVE = { PENDING:1, ASSIGNED:1, IN_PROGRESS:1 };
 
-// ================================================================ state
 let scenario = null, frames = [], layout = {}, cur = 0, timer = null;
 let WORLD = { w:1600, h:1000 };
 let view = { s:1, x:0, y:0 };
 let hover = null, showDone = false, reqFilter = 'all', focusRobot = null;
-const disp = {};                      // smoothed robot positions (world coordinates)
+const disp = {};
 const $ = id => document.getElementById(id);
 
-// ================================================================ parsing
 function parseScenario(text) {
-  const s = { name:'', locs:{}, conns:{}, reqs:{} };
+  const s = { name:'', locs:{}, conns:{}, reqs:{}, robots:{} };
   let sec = null;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.split('#')[0].trim();
@@ -227,44 +219,57 @@ function parseScenario(text) {
     if (w[0] === 'PARAM' || w[0] === 'END') continue;
     if (sec === 'LOCATIONS') s.locs[+w[0]] = { id:+w[0], name:(w[1] || '').replace(/_/g, ' '), type:w[2] };
     else if (sec === 'CONNECTIONS') s.conns[+w[0]] = { id:+w[0], a:+w[1], b:+w[2], cost:+w[3], blocked:w[4] === 'BLOCKED' };
+    else if (sec === 'ROBOTS') s.robots[+w[0]] = { id:+w[0], place:+w[1], cap:w[2], max:+w[3], battery:+w[4] };
     else if (sec === 'REQUESTS') s.reqs[+w[0]] = { id:+w[0], time:+w[1], place:+w[2], cat:w[3], urg:+w[4], dur:+w[5] };
   }
   return s;
 }
 
-function parseReplay(text, sc) {
-  const out = [];
-  let prev = { roads:{}, stations:{} };
-  for (const id in sc.conns) prev.roads[id] = sc.conns[id].blocked;
-  let f = null;
+function parseLog(text, sc) {
+  const byStep = {};
+  let last = -1, total = 0;
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    const w = line.split(/\s+/);
-    if (w[0] === 'STEP') {
-      f = { step:+w[1], roads:Object.assign({}, prev.roads), stations:Object.assign({}, prev.stations), robots:{}, reqs:{}, events:[] };
-      out.push(f); prev = f;
-    } else if (!f) continue;
-    else if (w[0] === 'EVENT') f.events.push(line.slice(6));
-    else if (w[0] === 'ROAD') f.roads[w[1]] = (w[2] === 'BLOCKED');
-    else if (w[0] === 'STATION') f.stations[w[1]] = (w[2] === 'DOWN');
-    else if (w[0] === 'ROBOT') f.robots[w[1]] = { id:+w[1], place:+w[2], state:w[3], battery:+w[4], req:+w[5], target:+w[6], left:+w[7], frac:0 };
-    else if (w[0] === 'REQUEST') f.reqs[w[1]] = { id:+w[1], state:w[2], robot:+w[3] };
+    const m = raw.match(/^(\d+) \| ([A-Z_]+) \| (\d+) \| (.*)$/);
+    if (m) { const step = +m[1]; (byStep[step] = byStep[step] || []).push({ kind:m[2], id:+m[3], text:m[4] }); last = Math.max(last, step); }
+    const t = raw.match(/Steps run: (\d+)/);
+    if (t) total = +t[1];
   }
-  const trip = {};                    // fraction of the current trip already done
-  for (const fr of out) for (const id in fr.robots) {
-    const r = fr.robots[id];
-    const moving = (r.state === 'TRAVELLING' || r.state === 'RETURNING') && r.target !== r.place;
-    if (moving) {
-      const key = r.place + '>' + r.target;
-      if (!trip[id] || trip[id].key !== key) trip[id] = { key, total:Math.max(r.left, 1) };
-      r.frac = Math.min(1, Math.max(0, 1 - r.left / trip[id].total));
-    } else delete trip[id];
+  if (last < 0) return [];
+  const robots = {}, reqs = {}, roads = {}, stations = {}, urg = {};
+  for (const id in sc.robots) { const r = sc.robots[id]; robots[id] = { id:+id, place:r.place, state:'AVAILABLE', battery:r.battery, req:0, target:r.place, frac:0 }; }
+  for (const id in sc.reqs) { reqs[id] = { id:+id, state:'NEW', robot:0 }; urg[id] = sc.reqs[id].urg; }
+  for (const id in sc.conns) roads[id] = sc.conns[id].blocked;
+  const copy = o => { const c = {}; for (const k in o) c[k] = Object.assign({}, o[k]); return c; };
+  const out = [], quiet = ['ROBOT_BATTERY', 'ROBOT_MOVE', 'ROBOT_STATE', 'REQUEST_STATE'];
+  for (let step = 0; step < Math.max(total, last + 1); step++) {
+    const events = [];
+    for (const e of byStep[step] || []) {
+      const rb = robots[e.id], q = reqs[e.id], after = e.text.split(' -> ')[1];
+      let m;
+      if (e.kind === 'ROBOT_STATE' && rb) { rb.state = after; if (after === 'AVAILABLE' || after === 'OFFLINE') { rb.target = rb.place; rb.req = 0; } }
+      else if (e.kind === 'ROBOT_MOVE' && rb) rb.place = +after;
+      else if (e.kind === 'ROBOT_BATTERY' && rb) rb.battery = +after;
+      else if (e.kind === 'ASSIGN' && q && (m = e.text.match(/^robot (\d+)/))) { q.robot = +m[1]; robots[m[1]].req = e.id; robots[m[1]].target = sc.reqs[e.id].place; }
+      else if (e.kind === 'CHARGE' && rb && (m = e.text.match(/station (\d+)/))) rb.target = +m[1];
+      else if (e.kind === 'RETURNED' && (m = e.text.match(/^robot (\d+)/))) robots[m[1]].req = 0;
+      else if (e.kind === 'REQUEST_REPORTED' && q) q.state = 'PENDING';
+      else if (e.kind === 'REQUEST_STATE' && q) {
+        q.state = after.split(' ')[0];
+        m = after.match(/robot (\d+)/);
+        q.robot = m ? +m[1] : 0;
+        if (q.state === 'COMPLETED' && m) robots[m[1]].req = 0;
+      }
+      else if (e.kind === 'FAIL' && q) q.state = 'FAILED';
+      else if (e.kind === 'ROAD') roads[e.id] = e.text.startsWith('BLOCKED');
+      else if (e.kind === 'STATION' && !e.text.includes('rejected')) stations[e.id] = e.text.startsWith('DOWN');
+      else if (e.kind === 'URGENCY') urg[e.id] = +after.split(' ')[0];
+      if (!quiet.includes(e.kind)) events.push(e.kind + ' ' + e.id + ': ' + e.text);
+    }
+    out.push({ step, robots:copy(robots), reqs:copy(reqs), roads:Object.assign({}, roads), stations:Object.assign({}, stations), urg:Object.assign({}, urg), events });
   }
   return out;
 }
 
-// Force layout: roads pull places together, all places push apart.
 function computeLayout(sc) {
   const ids = Object.keys(sc.locs).map(Number), n = ids.length, pos = {};
   ids.forEach((id, i) => { const a = 2 * Math.PI * i / n; pos[id] = { x:0.5 + 0.42 * Math.cos(a), y:0.5 + 0.42 * Math.sin(a) }; });
@@ -294,11 +299,10 @@ function computeLayout(sc) {
   return pos;
 }
 
-// ================================================================ canvas and view
 const cv = $('cv'), ctx = cv.getContext('2d');
 function P(id) { const m = 80; return { x:m + layout[id].x * (WORLD.w - 2 * m), y:m + layout[id].y * (WORLD.h - 2 * m) }; }
 function fit() {
-  const cw = cv.clientWidth, ch = cv.clientHeight, top = 84, bottom = 84;   // keep clear of the stat chips and the controls
+  const cw = cv.clientWidth, ch = cv.clientHeight, top = 84, bottom = 84;
   view.s = Math.min(cw / WORLD.w, (ch - top - bottom) / WORLD.h);
   view.x = (cw - WORLD.w * view.s) / 2; view.y = top + (ch - top - bottom - WORLD.h * view.s) / 2;
 }
@@ -311,7 +315,6 @@ function zoomAt(f, sx, sy) {
   view.x = sx - (sx - view.x) * ns / view.s; view.y = sy - (sy - view.y) * ns / view.s; view.s = ns;
 }
 
-// robot position for the current step (stationary robots are lined up next to their place)
 function robotTargets(fr) {
   const t = {}, used = {};
   for (const id of Object.keys(fr.robots).map(Number).sort((a, b) => a - b)) {
@@ -322,7 +325,6 @@ function robotTargets(fr) {
   return t;
 }
 
-// ================================================================ drawing
 function pill(text, x, y, color, fill, alpha) {
   ctx.font = '600 11px "Segoe UI", sans-serif';
   const w = ctx.measureText(text).width + 14;
@@ -339,7 +341,6 @@ function draw(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
 
-  // dotted background that follows the pan
   ctx.fillStyle = '#16203466';
   const gs = 34 * Math.max(0.6, Math.min(view.s, 1.6)), ox = ((view.x % gs) + gs) % gs, oy = ((view.y % gs) + gs) % gs;
   for (let x = ox; x < cw; x += gs) for (let y = oy; y < ch; y += gs) ctx.fillRect(x, y, 1.6, 1.6);
@@ -349,7 +350,6 @@ function draw(now) {
   ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.x, dpr * view.y);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
-  // roads
   for (const c of Object.values(scenario.conns)) {
     if (!layout[c.a] || !layout[c.b]) continue;
     const a = P(c.a), b = P(c.b), blocked = fr.roads[c.id];
@@ -362,7 +362,7 @@ function draw(now) {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     ctx.setLineDash([]);
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    if (blocked) {                                           // a cross on the road
+    if (blocked) {
       ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 3.2;
       ctx.beginPath(); ctx.moveTo(mx - 7, my - 7); ctx.lineTo(mx + 7, my + 7); ctx.moveTo(mx + 7, my - 7); ctx.lineTo(mx - 7, my + 7); ctx.stroke();
     } else {
@@ -372,7 +372,6 @@ function draw(now) {
     }
   }
 
-  // route lines of moving robots
   const tg = robotTargets(fr);
   for (const id in fr.robots) {
     const r = fr.robots[id];
@@ -386,7 +385,6 @@ function draw(now) {
     }
   }
 
-  // places
   for (const l of Object.values(scenario.locs)) {
     const p = P(l.id), down = l.type === 'CHARGING' && fr.stations[l.id], junction = l.type === 'JUNCTION';
     const rad = junction ? 9 : 17, col = down ? '#4a5266' : (TYPE_COLOR[l.type] || '#888');
@@ -400,25 +398,23 @@ function draw(now) {
     ctx.fillText(l.id + (junction ? '' : '  ' + l.name.slice(0, 18)) + (down ? '  (down)' : ''), p.x, p.y + (junction ? 20 : 31));
   }
 
-  // request tags above their place
   const byPlace = {};
   for (const id of Object.keys(fr.reqs).map(Number).sort((a, b) => a - b)) {
     const q = fr.reqs[id], info = scenario.reqs[id];
     if (!info || q.state === 'NEW') continue;
     if (!ACTIVE[q.state] && !showDone) continue;
-    (byPlace[info.place] = byPlace[info.place] || []).push({ id, q, info });
+    (byPlace[info.place] = byPlace[info.place] || []).push({ id, q, info, urg:fr.urg[id] });
   }
   for (const place in byPlace) {
     const p = P(+place), list = byPlace[place].sort((a, b) => (ACTIVE[b.q.state] ? 1 : 0) - (ACTIVE[a.q.state] ? 1 : 0) || a.id - b.id);
     const lim = 4;
     list.slice(0, lim).forEach((it, k) => {
       const done = !ACTIVE[it.q.state], col = REQ_COLOR[it.q.state];
-      pill('R' + it.id + '  u' + it.info.urg, p.x, p.y - 34 - k * 21, col, it.q.state === 'IN_PROGRESS', done ? 0.55 : 1);
+      pill('R' + it.id + '  u' + it.urg, p.x, p.y - 34 - k * 21, col, it.q.state === 'IN_PROGRESS', done ? 0.55 : 1);
     });
     if (list.length > lim) pill('+' + (list.length - lim) + ' more', p.x, p.y - 34 - lim * 21, '#8592a9', false, 1);
   }
 
-  // robots (positions ease towards the target for smooth movement)
   for (const id of Object.keys(fr.robots).map(Number).sort((a, b) => a - b)) {
     const r = fr.robots[id], t = tg[id];
     if (!disp[id]) disp[id] = { x:t.x, y:t.y };
@@ -431,7 +427,6 @@ function draw(now) {
     ctx.beginPath(); ctx.arc(x, y, 12, 0, 7);
     ctx.fillStyle = r.state === 'OFFLINE' ? '#1a2133' : col; ctx.fill(); ctx.shadowBlur = 0;
     ctx.lineWidth = 2; ctx.strokeStyle = r.state === 'OFFLINE' ? col : '#0b111c'; ctx.stroke();
-    // battery ring
     ctx.lineWidth = 3; ctx.strokeStyle = '#0b111c'; ctx.beginPath(); ctx.arc(x, y, 16.5, 0, 7); ctx.stroke();
     ctx.strokeStyle = pct < 0.3 ? '#ff6b6b' : '#e7ecf5'; ctx.beginPath(); ctx.arc(x, y, 16.5, -Math.PI / 2, -Math.PI / 2 + pct * 2 * Math.PI); ctx.stroke();
     ctx.fillStyle = r.state === 'OFFLINE' ? col : '#06101c'; ctx.font = '800 12.5px "Segoe UI", sans-serif'; ctx.fillText(id, x, y + 0.5);
@@ -440,7 +435,6 @@ function draw(now) {
 
 function loop(now) { draw(now); requestAnimationFrame(loop); }
 
-// ================================================================ side panels and HUD
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
 function renderStats() {
@@ -472,7 +466,7 @@ function renderRobots() {
       <div class="bar"><i style="width:${pct}%;background:${pct < 30 ? '#ff6b6b' : col}"></i></div>
       <div class="meta"><span>Battery ${r.battery} (${pct}%)</span><span>${r.req ? 'Request ' + r.req : 'No request'}</span></div></div>`;
   }
-  $('pRobots').innerHTML = h || '<div class="none">No robots in this replay.</div>';
+  $('pRobots').innerHTML = h || '<div class="none">No robots in this log.</div>';
 }
 
 function renderReq() {
@@ -490,7 +484,7 @@ function renderReq() {
     const col = REQ_COLOR[q.state] || '#888', place = scenario.locs[info.place];
     h += `<div class="card" data-place="${info.place}"><div class="top"><div class="badge" style="background:${col}">${id}</div>
       <div><div class="name">${esc(info.cat || '')}</div><span class="pill" style="color:${col}">${q.state.toLowerCase().replace('_', ' ')}</span></div>
-      <div class="sub">urgency ${info.urg}<br>${q.robot ? 'robot ' + q.robot : 'no robot'}</div></div>
+      <div class="sub">urgency ${fr.urg[id]}<br>${q.robot ? 'robot ' + q.robot : 'no robot'}</div></div>
       <div class="meta"><span>Place ${info.place}${place ? ' ' + esc(place.name) : ''}</span><span>${info.dur} work steps</span></div></div>`;
   }
   if (!n) h += '<div class="none">Nothing here at this step.</div>';
@@ -506,16 +500,15 @@ function renderLog() {
 
 function updateAll() { renderStats(); renderRobots(); renderReq(); renderLog(); }
 
-// ================================================================ loading and controls
 function load(scText, rpText, label) {
   stop();
   try {
-    const sc = parseScenario(scText), fr = parseReplay(rpText, sc);
+    const sc = parseScenario(scText), fr = parseLog(rpText, sc);
     if (!Object.keys(sc.locs).length) throw new Error('the scenario file has no LOCATIONS');
-    if (!fr.length) throw new Error('the replay file has no STEP lines');
+    if (!fr.length) throw new Error('the log file has no step lines');
     scenario = sc; frames = fr;
     frames.maxBattery = {};
-    for (const f of frames) for (const id in f.robots) frames.maxBattery[id] = Math.max(frames.maxBattery[id] || 0, f.robots[id].battery);
+    for (const id in sc.robots) frames.maxBattery[id] = sc.robots[id].max;
     for (const k in disp) delete disp[k];
     layout = computeLayout(scenario);
     resize();
@@ -541,7 +534,6 @@ function play() {
   timer = setInterval(() => { if (cur >= frames.length - 1) stop(); else go(cur + 1); }, +$('speed').value);
 }
 
-// Reads UTF-8 or UTF-16 text (PowerShell's ">" writes UTF-16) and removes a BOM.
 function readFile(file) {
   return new Promise(resolve => {
     const r = new FileReader();
@@ -555,41 +547,24 @@ function readFile(file) {
     r.readAsArrayBuffer(file);
   });
 }
-const hasSteps = t => /^\s*STEP\s+\d+/m.test(t);
+const hasSteps = t => /^\d+ \| [A-Z_]+ \| \d+ \| /m.test(t);
 const hasLocations = t => /^\s*LOCATIONS\b/m.test(t);
-function embeddedScenario(t) {
-  const a = t.indexOf('BEGIN_SCENARIO'), b = t.indexOf('END_SCENARIO');
-  return (a >= 0 && b > a) ? t.slice(a + 14, b) : null;
-}
-// Accepts one replay file (it carries the scenario), or a replay plus a scenario file in any order.
+let scenarioText = null, logText = null, scenarioName = '', logName = '';
 async function openFiles(files) {
-  let scenarioText = null, replayText = null, names = [];
   for (const f of files) {
     const t = await readFile(f);
-    names.push(f.name);
-    if (hasSteps(t)) { replayText = t; if (!scenarioText) scenarioText = embeddedScenario(t); }
-    else if (hasLocations(t)) scenarioText = scenarioText || t;
+    if (hasLocations(t)) { scenarioText = t; scenarioName = f.name; }
+    else if (hasSteps(t)) { logText = t; logName = f.name; }
+    else { $('msg').textContent = f.name + ' is neither a scenario file nor a simulation log.'; return; }
   }
-  $('nFile').textContent = names.join(', ');
-  if (replayText === null) {
-    $('msg').textContent = 'No STEP lines in ' + names.join(', ') + '. Open output/replay.txt (written when you run the simulator), not the normal log or a scenario file.';
-    return;
-  }
-  if (scenarioText === null) {
-    $('msg').textContent = 'This replay has no scenario inside (an old replay file). Run the simulator again, or open the scenario file together with it (select both files).';
-    return;
-  }
-  load(scenarioText, replayText);
+  $('nFile').textContent = [scenarioName, logName].filter(x => x).join(' + ');
+  if (scenarioText === null) { $('msg').textContent = 'Log opened. Now also open the scenario file you ran (from the data folder).'; return; }
+  if (logText === null) { $('msg').textContent = 'Scenario opened. Now also open output/rescue_log.txt.'; return; }
+  load(scenarioText, logText);
 }
-$('fFiles').onchange = e => { if (e.target.files.length) openFiles(e.target.files); e.target.value = ''; };
+$('fFiles').onchange = e => { if (e.target.files.length) openFiles(Array.from(e.target.files)); e.target.value = ''; };
 window.addEventListener('dragover', e => e.preventDefault());
-window.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) openFiles(e.dataTransfer.files); });
-function loadSample() {
-  if (typeof SAMPLE_SCENARIO === 'undefined') { $('msg').textContent = 'sample.js was not found next to this page.'; return; }
-  $('nFile').textContent = 'sample';
-  load(SAMPLE_SCENARIO, SAMPLE_REPLAY, 'Sample');
-}
-$('bSample').onclick = loadSample; $('bSample2').onclick = loadSample;
+window.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) openFiles(Array.from(e.dataTransfer.files)); });
 $('bStart').onclick = () => { stop(); go(0); };
 $('bBack').onclick = () => { stop(); go(cur - 1); };
 $('bNext').onclick = () => { stop(); go(cur + 1); };
@@ -604,7 +579,6 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') { stop(); go(cur - 1); }
 });
 
-// tabs and side panel clicks
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === t.dataset.pane));
@@ -621,7 +595,6 @@ $('pReq').addEventListener('click', e => {
   const c = e.target.closest('.card'); if (c && layout[+c.dataset.place]) { const p = P(+c.dataset.place); centerOn(p.x, p.y); }
 });
 
-// pan, zoom, hover
 let drag = null;
 cv.addEventListener('mousedown', e => { drag = { x:e.clientX, y:e.clientY, vx:view.x, vy:view.y }; cv.classList.add('drag'); });
 window.addEventListener('mouseup', () => { drag = null; cv.classList.remove('drag'); });
@@ -647,7 +620,7 @@ cv.addEventListener('mousemove', e => {
   if (found.type === 'robot') {
     const rb = fr.robots[found.id], maxB = frames.maxBattery[found.id] || 100;
     h = `<b>Robot ${rb.id}</b><br><span class="m">State</span> ${rb.state.toLowerCase()}<br><span class="m">Battery</span> ${rb.battery} of ${maxB}<br><span class="m">At place</span> ${rb.place}` +
-        (rb.req ? `<br><span class="m">Request</span> ${rb.req}` : '') + (rb.left > 0 ? `<br><span class="m">Route left</span> ${rb.left} to place ${rb.target}` : '');
+        (rb.req ? `<br><span class="m">Request</span> ${rb.req}` : '') + (rb.state === 'TRAVELLING' || rb.state === 'RETURNING' ? `<br><span class="m">Going to place</span> ${rb.target}` : '');
   } else {
     const l = scenario.locs[found.id], roads = Object.values(scenario.conns).filter(c => c.a === l.id || c.b === l.id);
     const reqs = Object.values(scenario.reqs).filter(q => q.place === l.id);
