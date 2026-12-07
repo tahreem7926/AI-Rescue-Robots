@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260">
+<style>
+  .bn-bar { font: 500 11.5px 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; fill: #8a93b2; }
+  .bn-cat { font: 600 11px 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; fill: #9ece6a; letter-spacing: 2px; }
+  .bn-ttl { font: 700 34px 'Segoe UI', -apple-system, 'Helvetica Neue', Ubuntu, Arial, sans-serif; fill: #e6e9f5; }
+  .bn-dsc { font: 400 15px 'Segoe UI', -apple-system, 'Helvetica Neue', Ubuntu, Arial, sans-serif; fill: #8a93b2; }
+  .bn-tag { font: 500 12px 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+  .bn-shine { animation: bn-sweep 6s ease-in-out infinite; }
+  .bn-pulse { animation: bn-p 2.4s ease-in-out infinite; }
+  .bn-blink { animation: bn-p 2.4s ease-in-out infinite; }
+  .bn-up { transform-box: fill-box; transform-origin: 50% 100%; animation: bn-up 3.2s ease-in-out infinite alternate; }
+  .bn-draw { stroke-dasharray: 140; animation: bn-draw 3.2s ease-in-out infinite alternate; }
+  .bn-dash { animation: bn-dash 1.2s linear infinite; }
+  .bn-tick { stroke-dasharray: 14; stroke-dashoffset: 14; animation: bn-tick 2.7s ease infinite; }
+  .bn-in { opacity: 0; animation: bn-in .7s ease forwards; }
+  @keyframes bn-sweep { 0% { transform: translateX(-200px); } 60%,100% { transform: translateX(1100px); } }
+  @keyframes bn-p { 50% { opacity: .3; } }
+  @keyframes bn-up { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+  @keyframes bn-draw { from { stroke-dashoffset: 140; } to { stroke-dashoffset: 0; } }
+  @keyframes bn-dash { to { stroke-dashoffset: -18; } }
+  @keyframes bn-tick { 0%, 15% { stroke-dashoffset: 14; } 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 14; } }
+  @keyframes bn-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  
+  .bb-wh { transform-box: fill-box; transform-origin: center; animation: bb-spin .7s linear infinite; }
+  .bb-scan { animation: bb-scan 2.4s ease-in-out infinite; }
+  .bb-bob { animation: bb-bob .6s ease-in-out infinite alternate; }
+  .bb-ant { animation: bb-glow 1.4s ease-in-out infinite; }
+  @keyframes bb-spin { to { transform: rotate(360deg); } }
+  @keyframes bb-scan { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+  @keyframes bb-bob { to { transform: translateY(-1.5px); } }
+  @keyframes bb-glow { 50% { opacity: .35; } }
+  .bn-roll { animation: bn-roll 7s ease-in-out infinite alternate; }
+  @keyframes bn-roll { from { transform: translateX(0); } to { transform: translateX(120px); } }
+</style>
+<defs>
+  <linearGradient id="bn-sh" x1="0" x2="1"><stop offset="0" stop-color="#9ece6a" stop-opacity="0"/><stop offset=".5" stop-color="#9ece6a" stop-opacity=".9"/><stop offset="1" stop-color="#9ece6a" stop-opacity="0"/></linearGradient>
+  <radialGradient id="bn-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9ece6a" stop-opacity=".16"/><stop offset="1" stop-color="#9ece6a" stop-opacity="0"/></radialGradient>
+  <pattern id="bn-grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#1e2740"/></pattern>
+  <clipPath id="bn-c"><rect width="900" height="260" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#bn-c)">
+  <rect width="900" height="260" fill="#0f1524"/>
+  <rect x="620" y="36" width="280" height="224" fill="url(#bn-grid)" opacity=".7"/>
+  <circle cx="780" cy="170" r="150" fill="url(#bn-glow)"/>
+  <rect width="900" height="36" fill="#161e33"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#1e2740"/>
+  <circle cx="20" cy="18" r="5" fill="#f7768e"/><circle cx="37" cy="18" r="5" fill="#e0af68"/><circle cx="54" cy="18" r="5" fill="#9ece6a"/>
+  <text x="450.0" y="22" text-anchor="middle" class="bn-bar">~/ai-rescue-robots</text>
+  <text x="880" y="22" text-anchor="end" class="bn-bar">@tahreem7926</text>
+  <rect y="257" width="900" height="3" fill="#9ece6a" fill-opacity=".25"/>
+  <rect class="bn-shine" x="0" y="257" width="160" height="3" fill="url(#bn-sh)"/>
+  <g class="bn-in">
+    <circle cx="44" cy="74" r="4" fill="#9ece6a" class="bn-pulse"/>
+    <text x="56" y="78" class="bn-cat">ROBOTICS &amp; SIMULATION</text>
+    <text x="40" y="124" class="bn-ttl">AI Rescue Robots</text>
+  </g>
+  <g class="bn-in" style="animation-delay:.2s"><text x="40" y="160" class="bn-dsc"><tspan x="40" dy="0">Disaster-response simulator assigning robots to rescue requests</tspan><tspan x="40" dy="22">as roads, stations and urgencies change.</tspan></text></g>
+  <g class="bn-in" style="animation-delay:.4s"><rect x="40" y="208" width="45" height="26" rx="7" fill="#9ece6a" fill-opacity=".1" stroke="#9ece6a" stroke-opacity=".35"/><text x="51" y="225.5" class="bn-tag" fill="#9ece6a">C++</text><rect x="92.8" y="208" width="136" height="26" rx="7" fill="#9ece6a" fill-opacity=".1" stroke="#9ece6a" stroke-opacity=".35"/><text x="103.8" y="225.5" class="bn-tag" fill="#9ece6a">Data Structures</text></g>
+  <line x1="660" y1="224" x2="820" y2="224" stroke="#9ece6a" stroke-width="3" stroke-dasharray="10 8" stroke-opacity=".6" class="bn-dash"/><rect x="828" y="204" width="16" height="16" rx="3" fill="#f7768e"/><rect x="848" y="204" width="16" height="16" rx="3" fill="#7aa2f7"/><rect x="828" y="186" width="16" height="16" rx="3" fill="#e0af68"/><g class="bn-roll"><g transform="translate(680,222) scale(1.15)"><g>
+  <ellipse cx="0" cy="1" rx="22" ry="3" fill="#000" opacity=".35"/>
+  <rect x="-20" y="-12" width="40" height="12" rx="6" fill="#565f89"/>
+  <g class="bb-wh"><circle cx="-12" cy="-6" r="4" fill="#0b0f1a"/><line x1="-15" y1="-6" x2="-9" y2="-6" stroke="#565f89" stroke-width="1.4"/></g><g class="bb-wh"><circle cx="0" cy="-6" r="4" fill="#0b0f1a"/><line x1="-3" y1="-6" x2="3" y2="-6" stroke="#565f89" stroke-width="1.4"/></g><g class="bb-wh"><circle cx="12" cy="-6" r="4" fill="#0b0f1a"/><line x1="9" y1="-6" x2="15" y2="-6" stroke="#565f89" stroke-width="1.4"/></g>
+  <g class="bb-bob">
+    <rect x="-3" y="-17" width="6" height="6" fill="#565f89"/>
+    <line x1="10" y1="-54" x2="14" y2="-64" stroke="#cdbdf7" stroke-width="2"/>
+    <circle class="bb-ant" cx="14.5" cy="-65" r="3" fill="#e0af68"/>
+    <path d="M-20,-16 L-20,-38 A20,20 0 0 1 20,-38 L20,-16 Z" fill="#cdbdf7"/>
+    <path d="M-20,-24 L20,-24 L20,-16 L-20,-16 Z" fill="#b19ce8"/>
+    <rect x="-16" y="-48" width="32" height="14" rx="7" fill="#0b0f1a"/>
+    <g class=""><g class="bb-scan"><circle cx="0" cy="-41" r="4.2" fill="#e0af68"/><circle cx="0" cy="-41" r="7" fill="#e0af68" opacity=".18"/></g></g>
+    <rect x="-27" y="-30" width="7" height="12" rx="3.5" fill="#b19ce8"/><rect x="20" y="-30" width="7" height="12" rx="3.5" fill="#b19ce8"/>
+    <circle cx="-8" cy="-20" r="1.6" fill="#0b0f1a" opacity=".4"/><circle cx="0" cy="-20" r="1.6" fill="#0b0f1a" opacity=".4"/><circle cx="8" cy="-20" r="1.6" fill="#0b0f1a" opacity=".4"/>
+  </g>
+</g></g></g>
+</g>
+<rect x=".5" y=".5" width="899" height="259" rx="16" fill="none" stroke="#1e2740"/>
+</svg>

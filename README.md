@@ -1,8 +1,20 @@
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="AI Rescue Robots: Disaster-response simulator assigning robots to rescue requests as roads, stations and urgencies change.">
+</p>
+
 # AI Rescue Robots 
 
 A C++ simulator that decides which rescue robot answers which request in a damaged city: roads get blocked, charging stations fail, robots go offline, urgencies change. No STL containers are used (own dynamic array, heap with position table, adjacency list, direct-address tables); `std::string` and streams are used for text only.
 
+<!-- Screenshot: save one as assets/screenshot.png (suggested: viewer.html with a scenario and its log loaded),
+     then replace this comment with: <p align="center"><img src="assets/screenshot.png" width="85%" alt="AI Rescue Robots screenshot"></p> -->
+
 ## Build and run
+
+```
+git clone https://github.com/tahreem7926/AI-Rescue-Robots.git
+cd AI-Rescue-Robots
+```
 
 Needs g++ with C++11 (on Windows: MSYS2 `g++`). Run the following commands in a terminal, from the project folder:
 
@@ -73,3 +85,6 @@ Completed, failed, remaining requests; average and maximum response time (report
 | record.h | the log file and the final statistics |
 | common.h | limits, enums, names, own dynamic array |
 
+---
+
+<p align="center"><sub>Part of the work at <a href="https://github.com/tahreem7926">github.com/tahreem7926</a></sub></p>
